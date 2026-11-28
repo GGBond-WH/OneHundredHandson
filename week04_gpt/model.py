@@ -28,16 +28,21 @@ class Block(nn.Module):
 
 class GPT(nn.Module):
     def __init__(
-        self, vocab_size: int, n_embd: int, n_head: int, block_size: int, N: int
+        self, vocab_size: int, n_embd: int, n_head: int, block_size: int, n_layers: int
     ) -> None:
         super().__init__()
         self.tok_emb = nn.Embedding(vocab_size, n_embd)
         self.pos_emb = nn.Embedding(block_size, n_embd)
         self.lm_head = nn.Linear(n_embd, vocab_size)
         self.blocks = nn.ModuleList(
-            [Block(n_embd, n_head, block_size) for _ in range(N)]
+            [Block(n_embd, n_head, block_size) for _ in range(n_layers)]
         )
         self.ln_f = LayerNorm(n_embd)
+        self.lm_head.weight = self.tok_emb.weight
+        nn.init.normal_(self.lm_head.weight, mean=0, std=0.02)
+        if self.lm_head.bias is not None:
+            nn.init.zeros_(self.lm_head.bias)
+        nn.init.normal_(self.pos_emb.weight, mean=0, std=0.02)
 
     def forward(self, idx, target=None) -> tuple[torch.Tensor, torch.Tensor | None]:
         T = idx.shape[1]
@@ -55,3 +60,10 @@ class GPT(nn.Module):
         else:
             loss = None
         return (logits, loss)
+
+    def count_params(self):
+        total = 0
+        for params in self.parameters():
+            count = params.numel()
+            total += count
+        return total

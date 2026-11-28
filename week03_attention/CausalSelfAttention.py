@@ -31,6 +31,12 @@ class CausalSelfAttention(nn.Module):
         self.register_buffer("tril", mask)
         self.attn_dropout = nn.Dropout(p=dropout)
         self.resid_dropout = nn.Dropout(p=dropout)
+        nn.init.normal_(self.Linear3C.weight, mean=0, std=0.02)
+        nn.init.normal_(self.Linearend.weight, mean=0, std=0.02)
+        if self.Linear3C.bias is not None:
+            nn.init.zeros_(self.Linear3C.bias)
+        if self.Linearend.bias is not None:
+            nn.init.zeros_(self.Linearend.bias)
 
     def forward(
         self, x: torch.Tensor, option_test: bool = False

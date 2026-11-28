@@ -27,6 +27,12 @@ class MLP(nn.Module):
         self.gelu = nn.GELU()
         self.Linear2 = nn.Linear(4 * n_embd, n_embd)
         self.dropout = nn.Dropout()
+        nn.init.normal_(self.Linear1.weight, mean=0, std=0.02)
+        nn.init.normal_(self.Linear2.weight, mean=0, std=0.02)
+        if self.Linear1.bias is not None:
+            nn.init.zeros_(self.Linear1.bias)
+        if self.Linear2.bias is not None:
+            nn.init.zeros_(self.Linear2.bias)
 
     def forward(self, x):
         x = self.Linear1(x)
