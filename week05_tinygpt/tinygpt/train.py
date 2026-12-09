@@ -1,4 +1,5 @@
 import argparse
+from dataclasses import asdict
 from pathlib import Path
 
 import torch
@@ -79,6 +80,12 @@ train_loop(
     device=args.device,
     batch_size=args.batch,
     loss_path=args.out,
+)
+ckpt_path = Path("checkpoint/tinygpt.pt")
+ckpt_path.parent.mkdir(parents=True, exist_ok=True)
+torch.save(
+    {"model": model.state_dict(), "config": asdict(config)},
+    ckpt_path,
 )
 eval_loop(
     model,
