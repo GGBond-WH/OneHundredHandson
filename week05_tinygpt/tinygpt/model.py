@@ -2,30 +2,8 @@ import torch
 import torch.nn.functional as F
 from torch import nn
 
-from week03_attention.CausalSelfAttention import CausalSelfAttention
-from week04_gpt.layers import LayerNorm
-
-
-class MLP(nn.Module):
-    def __init__(self, n_embd: int, dropout: float) -> None:
-        super().__init__()
-        self.Linear1 = nn.Linear(n_embd, 4 * n_embd)
-        self.gelu = nn.GELU()
-        self.Linear2 = nn.Linear(4 * n_embd, n_embd)
-        self.dropout = nn.Dropout(dropout)
-        nn.init.normal_(self.Linear1.weight, mean=0, std=0.02)
-        nn.init.normal_(self.Linear2.weight, mean=0, std=0.02)
-        if self.Linear1.bias is not None:
-            nn.init.zeros_(self.Linear1.bias)
-        if self.Linear2.bias is not None:
-            nn.init.zeros_(self.Linear2.bias)
-
-    def forward(self, x):
-        x = self.Linear1(x)
-        x = self.gelu(x)
-        x = self.Linear2(x)
-        x = self.dropout(x)
-        return x
+from week05_tinygpt.tinygpt.attention import CausalSelfAttention
+from week05_tinygpt.tinygpt.layers import MLP, LayerNorm
 
 
 class Block(nn.Module):

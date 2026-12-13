@@ -6,6 +6,7 @@ import torch
 from week01_text_pipeline.text_pipeline.tokenizer import CharTokenizer
 from week05_tinygpt.tinygpt.config import GPTConfig
 from week05_tinygpt.tinygpt.model import GPT
+from week05_tinygpt.tinygpt.sampling import sample_next_token
 
 
 def get_args():
@@ -23,7 +24,6 @@ args = get_args()
 assert len(args.prompt) > 0
 text = Path("data/input.txt").read_text(encoding="utf-8")
 tokenizer = CharTokenizer(text=text)
-vocab_size = tokenizer.vocab_size
 checkpoint = torch.load(args.ckpt, map_location="cpu", weights_only=True)
 config = GPTConfig(**checkpoint["config"])
 model = GPT(config)
@@ -40,15 +40,7 @@ with torch.no_grad():
         else:
             idx = idx_new
         logits, _ = model(idx)
-        t_logits = logits[:, -1, :].squeeze(1) / args.temperature  # [B, V]
-        k = min(args.top_k, t_logits.size(-1))
-        top_values, _ = torch.topk(t_logits, k=k, dim=-1)
-        threshold = top_values[:, -1:]  # [B, 1]
-        t_logits = t_logits.masked_fill(
-            t_logits < threshold, float("-inf")
-        )  # [B, V] 广播机制
-        prob = torch.softmax(t_logits, dim=-1)  # [B, V]
-        next_id = torch.multinomial(prob, num_samples=1)  # [B, 1]
+        next_id = sample_next_token(logits, args.temperature, args.top_k)
         idx_new = torch.cat((idx_new, next_id), dim=-1)  # [B, T+1]
 idx_new = idx_new[0].tolist()
 text = tokenizer.decode(idx_new)
